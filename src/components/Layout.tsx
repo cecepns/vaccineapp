@@ -5,15 +5,15 @@ import Footer from './Footer';
 
 const Layout = () => {
   const location = useLocation();
-  const hideNavbar = location.pathname.startsWith('/pasien/');
+  const isPatientDetail = location.pathname.startsWith('/pasien/');
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">
-      {!hideNavbar && <Navbar />}
+      {!isPatientDetail && <Navbar />}
       <main className="flex-grow w-full">
         <Outlet />
       </main>
-      <Footer />
+      {!isPatientDetail && <Footer />}
     </div>
   );
 };

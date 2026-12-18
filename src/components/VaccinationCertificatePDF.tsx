@@ -1,11 +1,38 @@
-import { Document, Page, Text, View, StyleSheet, Image } from '@react-pdf/renderer';
+import {
+  Document,
+  Page,
+  Text,
+  View,
+  StyleSheet,
+  Image,
+  Font,
+  Svg,
+  Defs,
+  LinearGradient,
+  Stop,
+  Rect,
+} from '@react-pdf/renderer';
 import { format, isValid } from 'date-fns';
 import type { Patient } from '../types/patient';
 import headerLogoPdf from '../assets/header-logo-pdf.png';
+import verdanaRegular from '../assets/fonts/Verdana.ttf';
+import verdanaBold from '../assets/fonts/Verdana-Bold.ttf';
 
-const YELLOW_BG = '#FDF2A7';
-const HEADER_BG = '#E8D79C';
-const TEXT_COLOR = '#4A4A4A';
+Font.register({
+  family: 'Verdana',
+  fonts: [
+    { src: verdanaRegular, fontWeight: 400 },
+    { src: verdanaBold, fontWeight: 700 },
+  ],
+});
+
+Font.registerHyphenationCallback((word) => [word]);
+
+const PAGE_BG = '#F4E19F';
+const HEADER_BG = '#E6D69C';
+const LINE_COLOR = '#E8CA74';
+const TEXT_PRIMARY = '#6B6249';
+const TEXT_SECONDARY = '#73684E';
 
 const formatCertDate = (dateStr?: string) => {
   if (!dateStr) return '';
@@ -16,100 +43,116 @@ const formatCertDate = (dateStr?: string) => {
 
 const styles = StyleSheet.create({
   page: {
-    backgroundColor: YELLOW_BG,
-    paddingTop: 14,
-    paddingBottom: 28,
-    paddingHorizontal: 28,
-    fontFamily: 'Helvetica',
-    color: TEXT_COLOR,
+    backgroundColor: PAGE_BG,
+    paddingTop: 12,
+    paddingBottom: 24,
+    paddingHorizontal: 22,
+    fontFamily: 'Verdana',
+    color: TEXT_SECONDARY,
     position: 'relative',
+  },
+  bottomLeftGlow: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    width: 340,
+    height: 440,
   },
   watermark: {
     position: 'absolute',
-    top: 310,
-    left: 198,
-    width: 200,
-    opacity: 0.06,
+    top: 246,
+    left: 218,
+    width: 158,
+    opacity: 0.28,
   },
   headerSection: {
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 24,
   },
   headerLogo: {
-    width: 180,
-    height: 120,
+    width: 228,
+    height: 78,
     objectFit: 'contain',
-    marginBottom: 0,
+    marginBottom: 12,
   },
   title: {
-    fontSize: 14,
-    fontWeight: 'bold',
+    fontSize: 13.5,
+    fontWeight: 400,
     textAlign: 'center',
     marginTop: 0,
-    marginBottom: 1,
-    color: '#3D3D3D',
+    marginBottom: 3,
+    color: TEXT_PRIMARY,
   },
   subtitle: {
-    fontSize: 9,
+    fontSize: 9.5,
+    fontWeight: 400,
     textAlign: 'center',
     marginBottom: 0,
-    color: '#5A5A5A',
+    color: TEXT_SECONDARY,
   },
   infoRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 8,
+    paddingHorizontal: 4,
     alignItems: 'flex-start',
   },
   patientInfo: {
     flex: 1,
     paddingRight: 20,
+    paddingTop: 2,
   },
   patientName: {
-    fontSize: 13,
-    fontWeight: 'bold',
-    marginBottom: 6,
+    fontSize: 10,
+    fontWeight: 700,
+    marginBottom: 4,
     textTransform: 'uppercase',
-    color: '#3D3D3D',
+    color: TEXT_PRIMARY,
   },
   patientDetail: {
-    fontSize: 10,
+    fontSize: 9.5,
+    fontWeight: 400,
     marginBottom: 3,
-    color: '#5A5A5A',
+    color: TEXT_SECONDARY,
   },
-  qrSection: {
+  qrWrapper: {
     alignItems: 'center',
+    marginRight: 8,
+  },
+  qrBox: {
     backgroundColor: '#FFFFFF',
-    padding: 6,
-    borderRadius: 2,
+    padding: 4,
   },
   qrImage: {
-    width: 90,
-    height: 90,
+    width: 80,
+    height: 80,
   },
   qrSlug: {
-    fontSize: 8,
-    marginTop: 4,
+    fontSize: 9,
+    fontWeight: 400,
+    marginTop: 8,
     textAlign: 'center',
-    color: '#5A5A5A',
+    color: TEXT_SECONDARY,
   },
   introSection: {
     alignItems: 'flex-start',
-    marginTop: 2,
-    marginBottom: 6,
+    borderTopWidth: 1.5,
+    borderTopColor: LINE_COLOR,
+    paddingTop: 18,
+    marginBottom: 8,
   },
   introTextEn: {
-    fontSize: 8,
+    fontSize: 9.5,
     textAlign: 'left',
-    fontWeight: 'bold',
-    color: '#3D3D3D',
-    marginBottom: 1,
+    fontWeight: 700,
+    color: TEXT_PRIMARY,
+    marginBottom: 4,
   },
   introTextFr: {
-    fontSize: 8,
+    fontSize: 9.5,
     textAlign: 'left',
-    fontWeight: 'normal',
-    color: '#5A5A5A',
+    fontWeight: 400,
+    color: TEXT_SECONDARY,
     marginBottom: 0,
   },
   table: {
@@ -119,71 +162,100 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: HEADER_BG,
   },
+  tableSecondHeaderRow: {
+    flexDirection: 'row',
+    backgroundColor: HEADER_BG,
+    marginTop: 28,
+  },
   tableDataRow: {
     flexDirection: 'row',
-    backgroundColor: YELLOW_BG,
+    paddingTop: 12,
+    paddingBottom: 14,
   },
-  col1: { width: '18%', padding: 5 },
-  col2: { width: '22%', padding: 5 },
-  col3: { width: '14%', padding: 5 },
-  col4: { width: '14%', padding: 5 },
-  col5: { width: '32%', padding: 5 },
-  col2b: { width: '20%', padding: 5 },
-  col3b: { width: '12%', padding: 5 },
-  col4b: { width: '22%', padding: 5 },
-  col5b: { width: '18%', padding: 5 },
-  col6b: { width: '28%', padding: 5 },
-  headerCell: {
-    fontSize: 6.5,
-    fontWeight: 'bold',
-    color: '#3D3D3D',
-    lineHeight: 1.3,
+  headerCellDivider: {
+    borderRightWidth: 1.2,
+    borderRightColor: PAGE_BG,
+  },
+  col1: { width: '23.0%', paddingVertical: 10, paddingHorizontal: 6 },
+  col2: { width: '24.5%', paddingVertical: 10, paddingHorizontal: 6 },
+  col3: { width: '13.5%', paddingVertical: 10, paddingHorizontal: 6 },
+  col4: { width: '14.5%', paddingVertical: 10, paddingHorizontal: 6 },
+  col5: { width: '24.5%', paddingVertical: 10, paddingHorizontal: 6 },
+  colData1: { width: '23.0%', paddingHorizontal: 8 },
+  colData2: { width: '24.5%', paddingHorizontal: 8 },
+  colData3: { width: '13.5%', paddingHorizontal: 8 },
+  colData4: { width: '14.5%', paddingHorizontal: 8 },
+  colData5: { width: '24.5%', paddingHorizontal: 8 },
+  col2b: { width: '18.2%', paddingVertical: 10, paddingHorizontal: 6 },
+  col3b: { width: '7.5%', paddingVertical: 10, paddingHorizontal: 4 },
+  col4b: { width: '36.4%', paddingVertical: 10, paddingHorizontal: 6 },
+  col5b: { width: '14.3%', paddingVertical: 10, paddingHorizontal: 6 },
+  col6b: { width: '23.6%', paddingVertical: 10, paddingHorizontal: 6 },
+  colData2b: { width: '18.2%', paddingHorizontal: 8 },
+  colData3b: { width: '7.5%', paddingHorizontal: 4 },
+  colData4b: { width: '36.4%', paddingHorizontal: 8 },
+  colData5b: { width: '14.3%', paddingHorizontal: 8 },
+  colData6b: { width: '23.6%', paddingHorizontal: 8 },
+  headerCellEn: {
+    fontSize: 8.8,
+    fontWeight: 700,
+    color: TEXT_PRIMARY,
+    textAlign: 'center',
+    lineHeight: 1.45,
+  },
+  headerCellFr: {
+    fontSize: 8.8,
+    fontWeight: 400,
+    color: TEXT_SECONDARY,
+    textAlign: 'center',
+    lineHeight: 1.45,
+  },
+  dataCellBold: {
+    fontSize: 8.8,
+    fontWeight: 700,
+    color: TEXT_PRIMARY,
+    textTransform: 'uppercase',
+    lineHeight: 1.5,
   },
   dataCell: {
-    fontSize: 7.5,
-    color: '#4A4A4A',
-    lineHeight: 1.4,
+    fontSize: 8.8,
+    fontWeight: 400,
+    color: TEXT_SECONDARY,
+    lineHeight: 1.5,
   },
   footer: {
     position: 'absolute',
-    bottom: 34,
-    left: 28,
-    right: 28,
+    bottom: 24,
+    left: 22,
+    right: 22,
     alignItems: 'center',
   },
   disclaimerTitle: {
-    fontSize: 8,
-    fontWeight: 'bold',
+    fontSize: 9.5,
+    fontWeight: 400,
     textAlign: 'center',
-    color: '#4A4A4A',
-    marginBottom: 1,
+    color: TEXT_PRIMARY,
+    marginBottom: 4,
   },
   disclaimerBody: {
-    fontSize: 8,
+    fontSize: 9.5,
+    fontWeight: 400,
     textAlign: 'center',
-    color: '#5A5A5A',
-    marginBottom: 10,
+    color: TEXT_SECONDARY,
+    marginBottom: 24,
   },
   footerIssued: {
-    fontSize: 8,
-    fontWeight: 'bold',
+    fontSize: 10,
+    fontWeight: 400,
     textAlign: 'center',
-    color: '#3D3D3D',
-    marginBottom: 2,
+    color: TEXT_PRIMARY,
+    marginBottom: 3,
   },
   footerIssuedFr: {
-    fontSize: 7,
+    fontSize: 10,
+    fontWeight: 400,
     textAlign: 'center',
-    color: '#6B6B6B',
-    fontStyle: 'italic',
-  },
-  footerBar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 6,
-    backgroundColor: '#4A90C2',
+    color: TEXT_SECONDARY,
   },
 });
 
@@ -194,12 +266,16 @@ interface VaccinationCertificatePDFProps {
   watermarkDataUrl: string;
 }
 
-const VaccinationCertificatePDF = ({ patient, qrDataUrl, watermarkDataUrl }: VaccinationCertificatePDFProps) => {
+const VaccinationCertificatePDF = ({
+  patient,
+  qrDataUrl,
+  watermarkDataUrl,
+}: VaccinationCertificatePDFProps) => {
   const manufacturerBatch =
     patient.vaccine_batch_number || patient.manufacture_brand_batch || '';
   const administeringClinician = [patient.administration_location, patient.doctor_name]
     .filter(Boolean)
-    .join(', ');
+    .join('\n');
 
   const validUntil = formatCertDate(patient.valid_until);
 
@@ -214,6 +290,17 @@ const VaccinationCertificatePDF = ({ patient, qrDataUrl, watermarkDataUrl }: Vac
   return (
     <Document>
       <Page size="A4" style={styles.page}>
+        <Svg style={styles.bottomLeftGlow} viewBox="0 0 340 440">
+          <Defs>
+            <LinearGradient id="cornerGlow" x1="0" y1="1" x2="0.68" y2="0.32">
+              <Stop offset="0%" stopColor="#8FB0D9" stopOpacity={0.85} />
+              <Stop offset="42%" stopColor="#B6C9C8" stopOpacity={0.5} />
+              <Stop offset="100%" stopColor="#F4E19F" stopOpacity={0} />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="340" height="440" fill="url(#cornerGlow)" />
+        </Svg>
+
         <Image src={watermarkDataUrl} style={styles.watermark} />
 
         <View style={styles.headerSection}>
@@ -230,12 +317,12 @@ const VaccinationCertificatePDF = ({ patient, qrDataUrl, watermarkDataUrl }: Vac
             {patient.national_id && (
               <Text style={styles.patientDetail}>Passport {patient.national_id}</Text>
             )}
-            <Text style={styles.patientDetail}>
-              {formatCertDate(patient.birth_date)}
-            </Text>
+            <Text style={styles.patientDetail}>{formatCertDate(patient.birth_date)}</Text>
           </View>
-          <View style={styles.qrSection}>
-            <Image src={qrDataUrl} style={styles.qrImage} />
+          <View style={styles.qrWrapper}>
+            <View style={styles.qrBox}>
+              <Image src={qrDataUrl} style={styles.qrImage} />
+            </View>
             <Text style={styles.qrSlug}>{patient.slug}</Text>
           </View>
         </View>
@@ -251,87 +338,89 @@ const VaccinationCertificatePDF = ({ patient, qrDataUrl, watermarkDataUrl }: Vac
 
         <View style={styles.table}>
           <View style={styles.tableHeaderRow}>
-            <View style={styles.col1}>
-              <Text style={styles.headerCell}>
-                Vaccine or Prophylaxis{'\n'}Vaccin ou agent prophylactique
+            <View style={[styles.col1, styles.headerCellDivider]}>
+              <Text style={styles.headerCellEn}>Vaccine or Prophylaxis</Text>
+              <Text style={styles.headerCellFr}>Vaccin ou agent prophylactique</Text>
+            </View>
+            <View style={[styles.col2, styles.headerCellDivider]}>
+              <Text style={styles.headerCellEn}>
+                Manufacturer and Batch no. of vaccine or prophylaxis
+              </Text>
+              <Text style={styles.headerCellFr}>
+                Fabricant du vaccin ou de l&apos;agent prophylactique et numero du lot
               </Text>
             </View>
-            <View style={styles.col2}>
-              <Text style={styles.headerCell}>
-                Manufacturer and Batch no. of vaccine or prophylaxis{'\n'}
-                Fabricant et n° de lot du vaccin ou agent prophylactique
-              </Text>
+            <View style={[styles.col3, styles.headerCellDivider]}>
+              <Text style={styles.headerCellEn}>Date</Text>
+              <Text style={styles.headerCellFr}>Date</Text>
             </View>
-            <View style={styles.col3}>
-              <Text style={styles.headerCell}>Date{'\n'}Date</Text>
-            </View>
-            <View style={styles.col4}>
-              <Text style={styles.headerCell}>Valid Until{'\n'}Valable jusqu'au</Text>
+            <View style={[styles.col4, styles.headerCellDivider]}>
+              <Text style={styles.headerCellEn}>Valid Until</Text>
+              <Text style={styles.headerCellFr}>Valable jusqu&apos;au</Text>
             </View>
             <View style={styles.col5}>
-              <Text style={styles.headerCell}>
-                Administering Location & Supervising Clinician{'\n'}
-                Lieu d'administration et clinicien superviseur
+              <Text style={styles.headerCellEn}>
+                Administering Location &amp; Supervising Clinician
+              </Text>
+              <Text style={styles.headerCellFr}>
+                Lieu d&apos;administration et Clinicien superviseur
               </Text>
             </View>
           </View>
 
           <View style={styles.tableDataRow}>
-            <View style={styles.col1}>
-              <Text style={styles.dataCell}>{patient.vaccine_type}</Text>
+            <View style={styles.colData1}>
+              <Text style={styles.dataCellBold}>{patient.vaccine_type}</Text>
             </View>
-            <View style={styles.col2}>
+            <View style={styles.colData2}>
               <Text style={styles.dataCell}>{manufacturerBatch}</Text>
             </View>
-            <View style={styles.col3}>
+            <View style={styles.colData3}>
               <Text style={styles.dataCell}>{formatCertDate(patient.vaccine_date)}</Text>
             </View>
-            <View style={styles.col4}>
+            <View style={styles.colData4}>
               <Text style={styles.dataCell}>{validUntil}</Text>
             </View>
-            <View style={styles.col5}>
+            <View style={styles.colData5}>
               <Text style={styles.dataCell}>{administeringClinician}</Text>
             </View>
           </View>
 
-          <View style={styles.tableHeaderRow}>
-            <View style={styles.col2b}>
-              <Text style={styles.headerCell}>Disease targeted{'\n'}Maladie ciblée</Text>
+          <View style={styles.tableSecondHeaderRow}>
+            <View style={[styles.col2b, styles.headerCellDivider]}>
+              <Text style={styles.headerCellEn}>Disease targeted</Text>
             </View>
-            <View style={styles.col3b}>
-              <Text style={styles.headerCell}>Date{'\n'}Date</Text>
+            <View style={[styles.col3b, styles.headerCellDivider]}>
+              <Text style={styles.headerCellEn}>Date</Text>
             </View>
-            <View style={styles.col4b}>
-              <Text style={styles.headerCell}>
-                Manufacture and Batch No. of vaccine or prophylaxis{'\n'}
-                Fabricant et n° de lot du vaccin ou agent prophylactique
+            <View style={[styles.col4b, styles.headerCellDivider]}>
+              <Text style={styles.headerCellEn}>
+                Manufacture and Batch No. of vaccine or prophylaxis
               </Text>
             </View>
-            <View style={styles.col5b}>
-              <Text style={styles.headerCell}>Next Booster{'\n'}Rappel suivant</Text>
+            <View style={[styles.col5b, styles.headerCellDivider]}>
+              <Text style={styles.headerCellEn}>Next Booster</Text>
             </View>
             <View style={styles.col6b}>
-              <Text style={styles.headerCell}>
-                Official stamp and signature{'\n'}Cachet et signature officiels
-              </Text>
+              <Text style={styles.headerCellEn}>Official stamp and signature</Text>
             </View>
           </View>
 
           {hasSecondRowData && (
             <View style={styles.tableDataRow}>
-              <View style={styles.col2b}>
+              <View style={styles.colData2b}>
                 <Text style={styles.dataCell}>{patient.disease_targeted}</Text>
               </View>
-              <View style={styles.col3b}>
+              <View style={styles.colData3b}>
                 <Text style={styles.dataCell}>{formatCertDate(patient.disease_date)}</Text>
               </View>
-              <View style={styles.col4b}>
+              <View style={styles.colData4b}>
                 <Text style={styles.dataCell}>{patient.manufacture_brand_batch}</Text>
               </View>
-              <View style={styles.col5b}>
+              <View style={styles.colData5b}>
                 <Text style={styles.dataCell}>{formatCertDate(patient.next_booster_date)}</Text>
               </View>
-              <View style={styles.col6b}>
+              <View style={styles.colData6b}>
                 <Text style={styles.dataCell}>{patient.official_stamp_signature}</Text>
               </View>
             </View>
@@ -339,7 +428,7 @@ const VaccinationCertificatePDF = ({ patient, qrDataUrl, watermarkDataUrl }: Vac
         </View>
 
         <View style={styles.footer}>
-           <Text style={styles.disclaimerTitle}>Penafisan (Disclaimer):</Text>
+          <Text style={styles.disclaimerTitle}>Penafisan (Disclaimer):</Text>
           <Text style={styles.disclaimerBody}>
             Nomor kode ICV elektronik (eICV) berbeda dengan nomor seri ICV fisik
           </Text>
@@ -350,8 +439,6 @@ const VaccinationCertificatePDF = ({ patient, qrDataUrl, watermarkDataUrl }: Vac
             Ce certificat a été délivré par le ministère Indonésien de la Santé
           </Text>
         </View>
-
-        <View style={styles.footerBar} />
       </Page>
     </Document>
   );
