@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   infoRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    marginBottom: 6,
     paddingHorizontal: 4,
     alignItems: 'flex-start',
   },
@@ -122,16 +122,16 @@ const styles = StyleSheet.create({
   },
   qrBox: {
     backgroundColor: '#FFFFFF',
-    padding: 4,
+    padding: 2.5,
   },
   qrImage: {
-    width: 80,
-    height: 80,
+    width: 84,
+    height: 84,
   },
   qrSlug: {
     fontSize: 9,
     fontWeight: 400,
-    marginTop: 8,
+    marginTop: 2.5,
     textAlign: 'center',
     color: TEXT_SECONDARY,
   },

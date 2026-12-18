@@ -710,10 +710,10 @@ const PatientView = () => {
                     </div>
 
                     <div className="flex flex-col items-center self-center sm:self-auto shrink-0">
-                      <div className="bg-white p-2.5 shadow-[0_2px_4px_rgba(0,0,0,0.1)]">
+                      <div className="bg-white p-1.5 shadow-[0_2px_4px_rgba(0,0,0,0.1)]">
                         <QRCodeSVG value={url} size={120} level="H" includeMargin={false} />
                       </div>
-                      <span className="text-[11px] text-[#444] mt-1.5 text-center">
+                      <span className="text-[11px] text-[#444] mt-1 text-center">
                         {formatIcvCode(patient.slug, patient.vaccine_date)}
                       </span>
                     </div>
