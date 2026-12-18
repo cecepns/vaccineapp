@@ -8,11 +8,14 @@ const jwt = require('jsonwebtoken');
 dotenv.config();
 
 const app = express();
+const router = express.Router();
 const PORT = process.env.PORT || 3001;
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+router.use(cors());
+router.use(express.json());
 
 // Database connection live
 // const pool = mysql.createPool({
@@ -161,7 +164,7 @@ const authenticateToken = (req, res, next) => {
 };
 
 // Login route
-app.post('/api/patiens/login', async (req, res) => {
+router.post('/login', async (req, res) => {
   try {
     const { username, password } = req.body;
     
@@ -201,7 +204,7 @@ app.post('/api/patiens/login', async (req, res) => {
 });
 
 // Create new patient
-app.post('/api/patients', authenticateToken, async (req, res) => {
+router.post('/', authenticateToken, async (req, res) => {
   try {
     const {
       name,
@@ -244,7 +247,7 @@ app.post('/api/patients', authenticateToken, async (req, res) => {
 });
 
 // Get all patients with pagination
-app.get('/api/patients', authenticateToken, async (req, res) => {
+router.get('/', authenticateToken, async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
@@ -278,7 +281,7 @@ app.get('/api/patients', authenticateToken, async (req, res) => {
 });
 
 // Get patient by slug (public route)
-app.get('/api/patients/:slug', async (req, res) => {
+router.get('/:slug', async (req, res) => {
   try {
     const { slug } = req.params;
     
@@ -299,7 +302,7 @@ app.get('/api/patients/:slug', async (req, res) => {
 });
 
 // Update patient
-app.put('/api/patients/:slug', authenticateToken, async (req, res) => {
+router.put('/:slug', authenticateToken, async (req, res) => {
   try {
     const { slug } = req.params;
     const {
@@ -338,7 +341,7 @@ app.put('/api/patients/:slug', authenticateToken, async (req, res) => {
 });
 
 // Delete patient
-app.delete('/api/patients/:id', authenticateToken, async (req, res) => {
+router.delete('/:id', authenticateToken, async (req, res) => {
   try {
     const { id } = req.params;
     
@@ -351,11 +354,17 @@ app.delete('/api/patients/:id', authenticateToken, async (req, res) => {
   }
 });
 
+app.use('/api/patients', router);
+
 app.get("/", (req, res) => {
   res.json({ status: "ok" });
 });
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+// Start standalone server only when executed directly
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
+}
+
+module.exports = router;
