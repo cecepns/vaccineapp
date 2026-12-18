@@ -10,6 +10,7 @@ import ReactDOM from 'react-dom/client';
 import VaccinationCertificatePDF from '../components/VaccinationCertificatePDF';
 import { generateQRDataUrl } from '../utils/generateQRDataUrl';
 import { imageToGrayscaleDataUrl } from '../utils/imageToGrayscaleDataUrl';
+import { formatIcvCode } from '../utils/formatIcvCode';
 import kemenkesLogo from '../assets/kemenkes.png';
 import type { Patient } from '../types/patient';
 
@@ -148,9 +149,10 @@ const Dashboard = () => {
         />
       ).toBlob();
 
+      const icvCode = formatIcvCode(patient.slug, patient.vaccine_date);
       const downloadLink = document.createElement('a');
       downloadLink.href = URL.createObjectURL(blob);
-      downloadLink.download = `ICV_${slug}.pdf`;
+      downloadLink.download = `ICV_${icvCode}.pdf`;
       downloadLink.click();
       URL.revokeObjectURL(downloadLink.href);
     } catch (err) {
@@ -255,7 +257,7 @@ const Dashboard = () => {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {patient.slug}
+                        {formatIcvCode(patient.slug, patient.vaccine_date)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div ref={el => qrRefs.current[patient.slug] = el}>

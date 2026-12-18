@@ -30,6 +30,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import kemenkesLogo from '../assets/kemenkes.png';
 import headerLogoPdf from '../assets/header-logo-pdf.png';
 import type { Patient } from '../types/patient';
+import { formatIcvCode } from '../utils/formatIcvCode';
 
 const DOCUMENT_TYPES = [
   '--Pilih--',
@@ -84,6 +85,7 @@ const PatientView = () => {
           `https://api.kingcreativestudio.my.id/api/patients/${slug}`
         );
         setPatient(response.data);
+        setDocNumber(formatIcvCode(response.data.slug, response.data.vaccine_date));
       } catch (err) {
         console.error('Error fetching patient:', err);
         setPatient(null);
@@ -712,7 +714,7 @@ const PatientView = () => {
                         <QRCodeSVG value={url} size={120} level="H" includeMargin={false} />
                       </div>
                       <span className="text-[11px] text-[#444] mt-1.5 text-center">
-                        {patient.slug}
+                        {formatIcvCode(patient.slug, patient.vaccine_date)}
                       </span>
                     </div>
                   </div>

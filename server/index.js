@@ -113,18 +113,24 @@ const pool = mysql.createPool({
   queueLimit: 0
 });
 
-// Generate unique slug
-const generateUniqueSlug = async () => {
-  const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+// Generate unique slug (Format: E<YY>-00XXXXXXX, e.g. E26-001225164)
+const generateUniqueSlug = async (vaccineDate) => {
+  let yearSuffix = new Date().getFullYear().toString().slice(-2);
+  if (vaccineDate) {
+    const parsed = new Date(vaccineDate);
+    if (!Number.isNaN(parsed.getTime())) {
+      yearSuffix = parsed.getFullYear().toString().slice(-2);
+    }
+  }
+
   let slug;
   let isUnique = false;
   
   while (!isUnique) {
-    // Format: E-XXXXX
-    slug = 'E-';
-    for (let i = 0; i < 5; i++) {
-      slug += characters.charAt(Math.floor(Math.random() * characters.length));
-    }
+    const randomNum = Math.floor(100000 + Math.random() * 9899999)
+      .toString()
+      .padStart(9, '0');
+    slug = `E${yearSuffix}-${randomNum}`;
     
     // Check if slug exists in database
     const [rows] = await pool.execute(
@@ -217,7 +223,7 @@ app.post('/api/patients', authenticateToken, async (req, res) => {
       official_stamp_signature
     } = req.body;
     
-    const slug = await generateUniqueSlug();
+    const slug = await generateUniqueSlug(vaccine_date);
     
     const [result] = await pool.execute(
       `INSERT INTO patients 

@@ -17,6 +17,7 @@ import type { Patient } from '../types/patient';
 import headerLogoPdf from '../assets/header-logo-pdf.png';
 import verdanaRegular from '../assets/fonts/Verdana.ttf';
 import verdanaBold from '../assets/fonts/Verdana-Bold.ttf';
+import { formatIcvCode } from '../utils/formatIcvCode';
 
 Font.register({
   family: 'Verdana',
@@ -323,7 +324,9 @@ const VaccinationCertificatePDF = ({
             <View style={styles.qrBox}>
               <Image src={qrDataUrl} style={styles.qrImage} />
             </View>
-            <Text style={styles.qrSlug}>{patient.slug}</Text>
+            <Text style={styles.qrSlug}>
+              {formatIcvCode(patient.slug, patient.vaccine_date)}
+            </Text>
           </View>
         </View>
 
