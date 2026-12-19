@@ -660,10 +660,11 @@ const PatientView = () => {
             {/* Exact SINKARKES Yellow ICV Certificate Card */}
             <div
               id="sertifikat-wrapper"
-              className="max-w-[780px] mx-auto relative overflow-hidden p-5 sm:p-7 shadow-[0_2px_10px_rgba(0,0,0,0.1)] text-[#333]"
+              className="max-w-[780px] mx-auto relative overflow-hidden p-5 sm:p-7 shadow-[0_2px_10px_rgba(0,0,0,0.1)] text-[#7E7458]"
               style={{
                 background:
                   'linear-gradient(36deg, rgba(141,178,227,1) 1%, rgba(245,225,159,1) 15%)',
+                fontFamily: 'Verdana, sans-serif',
               }}
             >
               {/* Centered Kemenkes Watermark */}
@@ -689,10 +690,10 @@ const PatientView = () => {
                       className="max-w-[260px] w-full h-auto object-contain"
                     />
                   </div>
-                  <h3 className="mt-4 mb-0 text-[16px] sm:text-[18px] font-bold leading-[1.3] text-[#333]">
+                  <h3 className="mt-4 mb-0 text-[16px] sm:text-[18px] font-normal leading-[1.3] text-[#756B52]">
                     International Certificate of Vaccination (Prophylaxis)
                   </h3>
-                  <p className="text-[14px] sm:text-[16px] leading-[1.3] text-[#444] mt-0.5 mb-0">
+                  <p className="text-[13px] sm:text-[14px] leading-[1.3] text-[#7E7458] mt-0.5 mb-0">
                     Certificat International de Vaccination ou de Prophylaxie
                   </p>
                 </div>
@@ -701,8 +702,8 @@ const PatientView = () => {
                 <div className="mt-5">
                   {/* Main Data Row: Patient Info + QR Code */}
                   <div className="border-b border-[#f1d380] pb-3 mb-3 flex flex-col sm:flex-row justify-between items-start gap-4">
-                    <div className="text-[13.5px] sm:text-[14px] leading-snug text-[#333]">
-                      <p className="font-bold uppercase m-0 mb-1">{patient.name}</p>
+                    <div className="text-[13px] sm:text-[13.5px] leading-snug text-[#7E7458]">
+                      <p className="font-bold uppercase m-0 mb-1 text-[#756B52]">{patient.name}</p>
                       {patient.national_id && (
                         <p className="m-0 mb-1">Passport {patient.national_id}</p>
                       )}
@@ -713,7 +714,7 @@ const PatientView = () => {
                       <div className="bg-white p-1.5 shadow-[0_2px_4px_rgba(0,0,0,0.1)]">
                         <QRCodeSVG value={url} size={120} level="H" includeMargin={false} />
                       </div>
-                      <span className="text-[11px] text-[#444] mt-1 text-center">
+                      <span className="text-[11px] text-[#7E7458] mt-1 text-center">
                         {formatIcvCode(patient.slug, patient.vaccine_date)}
                       </span>
                     </div>
@@ -721,10 +722,10 @@ const PatientView = () => {
 
                   {/* Detail Section */}
                   <div className="text-[12px]">
-                    <p className="text-[12px] font-bold m-0 text-[#333]">
+                    <p className="text-[12px] font-bold m-0 text-[#756B52]">
                       In accordance with the International Health Regulations
                     </p>
-                    <p className="text-[12px] m-0 mb-2 text-[#444]">
+                    <p className="text-[12px] m-0 mb-2 text-[#7E7458]">
                       conformément au Règlement sanitaire international
                     </p>
 
@@ -732,13 +733,13 @@ const PatientView = () => {
                     <div className="overflow-x-auto mb-5">
                       <table className="w-full text-[10.5px] sm:text-[11px] border-collapse">
                         <thead>
-                          <tr className="bg-[#e8d79c] text-[#333]">
+                          <tr className="bg-[#e8d79c] text-[#7E7458]">
                             <th className="p-1.5 sm:p-2 align-top text-center font-normal leading-[1.4] border-r border-[#f5e19f] w-[22%]">
-                              <div className="font-bold">Vaccine or Prophylaxis</div>
+                              <div className="font-bold text-[#756B52]">Vaccine or Prophylaxis</div>
                               <div>Vaccin ou agent prophylactique</div>
                             </th>
                             <th className="p-1.5 sm:p-2 align-top text-center font-normal leading-[1.4] border-r border-[#f5e19f] w-[24%]">
-                              <div className="font-bold">
+                              <div className="font-bold text-[#756B52]">
                                 Manufacturer and Batch no. of vaccine or prophylaxis
                               </div>
                               <div>
@@ -747,15 +748,15 @@ const PatientView = () => {
                               </div>
                             </th>
                             <th className="p-1.5 sm:p-2 align-top text-center font-normal leading-[1.4] border-r border-[#f5e19f] w-[14%]">
-                              <div className="font-bold">Date</div>
+                              <div className="font-bold text-[#756B52]">Date</div>
                               <div>Date</div>
                             </th>
                             <th className="p-1.5 sm:p-2 align-top text-center font-normal leading-[1.4] border-r border-[#f5e19f] w-[14%]">
-                              <div className="font-bold">Valid Until</div>
+                              <div className="font-bold text-[#756B52]">Valid Until</div>
                               <div>Valable jusqu&apos;au</div>
                             </th>
                             <th className="p-1.5 sm:p-2 align-top text-center font-normal leading-[1.4] w-[26%]">
-                              <div className="font-bold">
+                              <div className="font-bold text-[#756B52]">
                                 Administering Location &amp; Supervising Clinician
                               </div>
                               <div>Lieu d&apos;administration et Clinicien superviseur</div>
@@ -763,8 +764,8 @@ const PatientView = () => {
                           </tr>
                         </thead>
                         <tbody>
-                          <tr className="text-[#333]">
-                            <td className="p-1.5 sm:p-2 align-top leading-[1.4] font-bold uppercase">
+                          <tr className="text-[#7E7458]">
+                            <td className="p-1.5 sm:p-2 align-top leading-[1.4] font-bold uppercase text-[#756B52]">
                               {patient.vaccine_type}
                             </td>
                             <td className="p-1.5 sm:p-2 align-top leading-[1.4]">
@@ -789,7 +790,7 @@ const PatientView = () => {
                     <div className="overflow-x-auto">
                       <table className="w-full text-[10.5px] sm:text-[11px] border-collapse">
                         <thead>
-                          <tr className="bg-[#e8d79c] text-[#333]">
+                          <tr className="bg-[#e8d79c] text-[#756B52]">
                             <th className="p-1.5 sm:p-2 align-top text-center font-bold leading-[1.4] border-r border-[#f5e19f] w-[18%]">
                               Disease targeted
                             </th>
@@ -809,7 +810,7 @@ const PatientView = () => {
                         </thead>
                         <tbody>
                           {hasSecondRowData ? (
-                            <tr className="text-[#333]">
+                            <tr className="text-[#7E7458]">
                               <td className="p-1.5 sm:p-2 align-top leading-[1.4]">
                                 {patient.disease_targeted}
                               </td>
@@ -837,12 +838,12 @@ const PatientView = () => {
                   </div>
 
                   {/* ICV Footer */}
-                  <div className="mt-6 text-center text-[10.5px] leading-[1.35] text-[#333]">
-                    <p className="font-bold m-0">Penafian (Disclaimer):</p>
+                  <div className="mt-6 text-center text-[11px] leading-[1.4] text-[#7E7458]">
+                    <p className="m-0 text-[#756B52]">Penafian (Disclaimer):</p>
                     <p className="m-0 mb-3">
                       Nomor kode ICV elektronik (eICV) berbeda dengan nomor seri ICV fisik
                     </p>
-                    <p className="font-bold m-0">
+                    <p className="m-0 text-[#756B52]">
                       This certificate was issued by Ministry of Health of Indonesia
                     </p>
                     <p className="m-0">

@@ -32,8 +32,8 @@ Font.registerHyphenationCallback((word) => [word]);
 const PAGE_BG = '#F4E19F';
 const HEADER_BG = '#E6D69C';
 const LINE_COLOR = '#E8CA74';
-const TEXT_PRIMARY = '#6B6249';
-const TEXT_SECONDARY = '#73684E';
+const TEXT_PRIMARY = '#756B52';
+const TEXT_SECONDARY = '#7E7458';
 
 const formatCertDate = (dateStr?: string) => {
   if (!dateStr) return '';
