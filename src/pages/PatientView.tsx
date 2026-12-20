@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import axios from 'axios';
 import {
@@ -30,7 +30,12 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import kemenkesLogo from '../assets/kemenkes.png';
 import headerLogoPdf from '../assets/header-logo-pdf.png';
 import type { Patient } from '../types/patient';
-import { formatIcvCode } from '../utils/formatIcvCode';
+import {
+  formatIcvCode,
+  decodeIcvToken,
+  getPatientDetailPath,
+  getPatientDetailUrl,
+} from '../utils/formatIcvCode';
 
 const DOCUMENT_TYPES = [
   '--Pilih--',
@@ -60,7 +65,10 @@ const formatCertDate = (dateStr?: string) => {
 };
 
 const PatientView = () => {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug: paramSlug } = useParams<{ slug: string }>();
+  const [searchParams] = useSearchParams();
+  const tokenParam = searchParams.get('t');
+  const slug = paramSlug || (tokenParam ? decodeIcvToken(tokenParam) : '');
   const navigate = useNavigate();
   const [patient, setPatient] = useState<Patient | null>(null);
   const [loading, setLoading] = useState(true);
@@ -71,7 +79,7 @@ const PatientView = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [verifiedAt] = useState(() => new Date());
 
-  const url = window.location.href;
+  const qrUrl = slug ? getPatientDetailUrl(slug) : window.location.href;
   const hostname = window.location.hostname || 'sinkarkes.kemkes.go.id';
   const origin = window.location.origin || 'https://sinkarkes.kemkes.go.id';
 
@@ -106,7 +114,7 @@ const PatientView = () => {
     e.preventDefault();
     const trimmed = docNumber.trim();
     if (trimmed && trimmed !== slug) {
-      navigate(`/pasien/${encodeURIComponent(trimmed)}`);
+      navigate(getPatientDetailPath(trimmed));
     }
   };
 
@@ -712,7 +720,7 @@ const PatientView = () => {
 
                     <div className="flex flex-col items-center self-center sm:self-auto shrink-0">
                       <div className="bg-white p-1.5 shadow-[0_2px_4px_rgba(0,0,0,0.1)]">
-                        <QRCodeSVG value={url} size={120} level="H" includeMargin={false} />
+                        <QRCodeSVG value={qrUrl} size={120} level="H" includeMargin={false} />
                       </div>
                       <span className="text-[11px] text-[#7E7458] mt-1 text-center">
                         {formatIcvCode(patient.slug, patient.vaccine_date)}

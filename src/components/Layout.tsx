@@ -5,7 +5,9 @@ import Footer from './Footer';
 
 const Layout = () => {
   const location = useLocation();
-  const isPatientDetail = location.pathname.startsWith('/pasien/');
+  const hasTokenParam =
+    location.pathname === '/' && new URLSearchParams(location.search).has('t');
+  const isPatientDetail = location.pathname.startsWith('/pasien/') || hasTokenParam;
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">

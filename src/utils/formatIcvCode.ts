@@ -21,3 +21,24 @@ export const formatIcvCode = (slug?: string, vaccineDate?: string): string => {
   const numericPart = (100000 + (Math.abs(hash) % 9899999)).toString().padStart(9, '0');
   return `E${yearSuffix}-${numericPart}`;
 };
+
+export const encodeIcvToken = (slug: string): string => {
+  return btoa(`${slug}.icv`);
+};
+
+export const decodeIcvToken = (token: string): string => {
+  try {
+    const decoded = atob(token.trim());
+    return decoded.replace(/\.icv$/i, '');
+  } catch {
+    return token.trim();
+  }
+};
+
+export const getPatientDetailPath = (slug: string): string => {
+  return `/?t=${encodeIcvToken(slug)}`;
+};
+
+export const getPatientDetailUrl = (slug: string): string => {
+  return `${window.location.origin}${getPatientDetailPath(slug)}`;
+};

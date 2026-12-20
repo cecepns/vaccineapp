@@ -10,7 +10,11 @@ import ReactDOM from 'react-dom/client';
 import VaccinationCertificatePDF from '../components/VaccinationCertificatePDF';
 import { generateQRDataUrl } from '../utils/generateQRDataUrl';
 import { imageToGrayscaleDataUrl } from '../utils/imageToGrayscaleDataUrl';
-import { formatIcvCode } from '../utils/formatIcvCode';
+import {
+  formatIcvCode,
+  getPatientDetailPath,
+  getPatientDetailUrl,
+} from '../utils/formatIcvCode';
 import kemenkesLogo from '../assets/kemenkes.png';
 import type { Patient } from '../types/patient';
 
@@ -86,7 +90,7 @@ const Dashboard = () => {
     document.body.appendChild(tempDiv);
 
     // Generate larger QR code
-    const qrValue = window.location.origin + '/pasien/' + slug;
+    const qrValue = getPatientDetailUrl(slug);
     const qrComponent = React.createElement(QRCodeSVG, {
       value: qrValue,
       size: 300,
@@ -134,7 +138,7 @@ const Dashboard = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
       const patient: Patient = response.data;
-      const verifyUrl = `${window.location.origin}/pasien/${slug}`;
+      const verifyUrl = getPatientDetailUrl(slug);
       const [qrDataUrl, watermarkDataUrl] = await Promise.all([
         generateQRDataUrl(verifyUrl, 200),
         imageToGrayscaleDataUrl(kemenkesLogo),
@@ -261,13 +265,13 @@ const Dashboard = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div ref={el => qrRefs.current[patient.slug] = el}>
-                          <QRCodeSVG value={window.location.origin + '/pasien/' + patient.slug} size={55} level="L" />
+                          <QRCodeSVG value={getPatientDetailUrl(patient.slug)} size={55} level="L" />
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <div className="flex gap-5 flex-col md:flex-row">
                           <Link 
-                            to={`/pasien/${patient.slug}`} 
+                            to={getPatientDetailPath(patient.slug)} 
                             target="_blank"
                             className="text-blue-600 hover:text-blue-900 transition-colors duration-200"
                             title="View"
